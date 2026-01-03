@@ -1,0 +1,7 @@
+{
+  // Lua Language Server settings
+  "Lua.diagnostics.globals": [],
+  "Lua.runtime.version": "Lua 5.4",
+  "Lua.workspace.library": ["${workspaceFolder}/data"],
+  "Lua.workspace.checkThirdParty": false
+}
