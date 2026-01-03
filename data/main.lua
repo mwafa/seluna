@@ -1,4 +1,12 @@
-print("Hello from Lua!")
+-- Main Lua script for Seluna
+print("=== Seluna Main Script ===")
+print("Lua version: " .. _VERSION)
+
+-- Example: Load a helper module
+-- local helper = require("helper")
+-- helper.greet("World")
+
+print("Main script completed!")
 print("")
 
 
@@ -39,6 +47,14 @@ for index, fruit in ipairs(fruits) do
   print("Fruit " .. index .. ": " .. fruit)
 end
 print("")
+
+
+-- testing second.lua
+local second = require("second")
+print("second.lua executed successfully.")
+for k, v in pairs(second) do
+  print(k .. ": " .. v)
+end
 
 -- End of script
 print("Lua script execution completed.")

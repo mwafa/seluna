@@ -1,60 +1,49 @@
 #include <Arduino.h>
-#include "SPIFFS.h"
+#include "config.h"
+#include "filesystem/FileSystemManager.h"
+#include "core/LuaRunner.h"
 
-extern "C"
-{
-#include "lua.h"
-#include "lualib.h"
-#include "lauxlib.h"
-}
+LuaRunner luaRunner;
 
 void setup()
 {
-  Serial.begin(115200);
-  if (!SPIFFS.begin(true))
-  {
-    Serial.println("An error has occurred while mounting SPIFFS");
-    return;
-  }
-  Serial.println("SPIFFS mounted successfully");
+  Serial.begin(SERIAL_BAUD_RATE);
+  delay(1000); // Wait for serial connection
 
-  // Initialize Lua
-  lua_State *L = luaL_newstate();
-  luaL_openlibs(L);
-  Serial.println("Lua interpreter initialized");
+  Serial.println("\n=== Seluna - Lua on ESP32 ===");
 
-  // Load and run the Lua script from SPIFFS
-  File luaFile = SPIFFS.open("/main.lua", "r");
-  if (!luaFile)
+  // Initialize file system
+  if (!FileSystemManager::init(FS_FORMAT_ON_FAIL))
   {
-    Serial.println("Failed to open Lua script");
-    lua_close(L);
+    Serial.println("ERROR: File system initialization failed");
     return;
   }
 
-  // Read the file content
-  String luaScript = "";
-  while (luaFile.available())
-  {
-    luaScript += (char)luaFile.read();
-  }
-  luaFile.close();
+// List files for debugging
+#if DEBUG_ENABLED
+  FileSystemManager::listFiles("/");
+#endif
 
-  Serial.println("Running Lua script...");
-
-  // Execute the Lua script
-  if (luaL_dostring(L, luaScript.c_str()) != LUA_OK)
+  // Initialize Lua interpreter
+  if (!luaRunner.init())
   {
-    Serial.print("Lua error: ");
-    Serial.println(lua_tostring(L, -1));
-    lua_pop(L, 1);
-  }
-  else
-  {
-    Serial.println("Lua script executed successfully");
+    Serial.println("ERROR: Lua initialization failed");
+    return;
   }
 
-  lua_close(L);
+  // Execute main Lua script
+  Serial.printf("\nExecuting %s...\n", LUA_MAIN_SCRIPT);
+  if (!luaRunner.executeFile(LUA_MAIN_SCRIPT))
+  {
+    Serial.println("ERROR: Failed to execute main script");
+  }
+
+// Clean up if auto-cleanup is enabled
+#if LUA_AUTO_CLEANUP
+  luaRunner.cleanup();
+#endif
+
+  Serial.println("\n=== Setup Complete ===\n");
 }
 
 void loop()
