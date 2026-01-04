@@ -1,29 +1,21 @@
 -- Main Lua script for Seluna
 print("=== Seluna Main Script ===")
 print("Lua version: " .. _VERSION)
-
--- Example: Load a helper module
--- local helper = require("helper")
--- helper.greet("World")
-
-print("Main script completed!")
 print("")
 
-
--- Test loop
-for i = 1, 5 do
+-- Test basic operations
+for i = 1, 3 do
   print("Count: " .. i)
 end
+print("")
 
--- Function to add two numbers
+-- Function example
 function add(a, b)
   return a + b
 end
 
-local a = 10
-local b = 20
-local result = add(a, b)
-print("The sum of " .. a .. " and " .. b .. " is: " .. result)
+local result = add(10, 20)
+print("10 + 20 = " .. result)
 print("")
 
 -- Table example
@@ -32,29 +24,33 @@ print("Name: " .. person.name)
 print("Age: " .. person.age)
 print("")
 
--- Conditional example
-local number = 15
-if number % 2 == 0 then
-  print(number .. " is even.")
-else
-  print(number .. " is odd.")
-end
-print("")
-
--- Loop through a table
-local fruits = { "Apple", "Banana", "Cherry" }
-for index, fruit in ipairs(fruits) do
-  print("Fruit " .. index .. ": " .. fruit)
-end
-print("")
-
-
--- testing second.lua
+-- Test require with second.lua
+print("Loading second.lua module...")
 local second = require("second")
-print("second.lua executed successfully.")
-for k, v in pairs(second) do
-  print(k .. ": " .. v)
-end
+print("Status: " .. second.status)
+print("Message: " .. second.message)
+second.greet("Seluna")
+print("")
 
--- End of script
-print("Lua script execution completed.")
+-- Test require with helper.lua from lib/
+print("Loading helper module...")
+local helper = require("helper")
+helper.printInfo()
+helper.greet("World")
+local sum = helper.add(5, 7)
+print("5 + 7 = " .. sum)
+print("")
+
+print("=== Main script completed! ===")
+
+local LED_BUILTIN = 2 -- Assuming built-in LED is on pin 2
+
+for i = 1, 5 do
+  print("Final Count: " .. i)
+
+  delay(1000) -- Simulate some delay
+  pinMode(LED_BUILTIN, OUTPUT)
+  digitalWrite(LED_BUILTIN, HIGH)
+  delay(1000)
+  digitalWrite(LED_BUILTIN, LOW)
+end

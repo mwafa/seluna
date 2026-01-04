@@ -1,8 +1,12 @@
 print("Run second.lua")
 
-local helper = require("lib.helper")
-helper.printInfo()
-return {
-  status = "success",
-  message = "second.lua executed successfully"
-}
+local M = {}
+
+M.status = "success"
+M.message = "second.lua executed successfully"
+
+function M.greet(name)
+  print("Hello from second.lua, " .. name .. "!")
+end
+
+return M

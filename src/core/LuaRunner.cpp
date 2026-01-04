@@ -1,5 +1,6 @@
 #include "core/LuaRunner.h"
 #include "filesystem/FileSystemManager.h"
+#include "bindings/GpioBindings.h"
 
 extern "C"
 {
@@ -70,6 +71,9 @@ bool LuaRunner::init()
 
   luaL_openlibs((lua_State *)L);
   setupCustomLoader();
+
+  // Register GPIO bindings
+  GpioBindings::registerBindings((lua_State *)L);
 
   initialized = true;
   Serial.println("Lua interpreter initialized");
