@@ -31,9 +31,10 @@ luos/
 - ✅ Lua 5.4 interpreter integration
 - ✅ Custom `require()` loader for SPIFFS modules
 - ✅ File system manager for easy file operations
-- ✅ **GPIO bindings** - Control hardware dari Lua
+- ✅ **Raspberry Pi style GPIO** - Familiar RPi.GPIO interface (C++ implementation)
+- ✅ **PWM support** - Hardware PWM dengan API simple
+- ✅ **IntelliSense support** - Autocomplete untuk semua fungsi
 - ✅ Configurable via config.h
-- ✅ Debug macros for development
 - ✅ Module search paths: `/`, `/lib/`, `/modules/`
 
 ## Quick Start
@@ -43,16 +44,18 @@ luos/
 **data/main.lua:**
 
 ```lua
-print("Hello from Lua!")
+-- Raspberry Pi style GPIO control
+local GPIO = require("gpio")
 
--- Blink LED example
-pinMode(2, OUTPUT)
-for i = 1, 5 do
-    digitalWrite(2, HIGH)
-    delay(500)
-    digitalWrite(2, LOW)
-    delay(500)
-end
+-- Simple LED blink
+GPIO.setup(2, GPIO.OUT)
+GPIO.output(2, GPIO.HIGH)
+GPIO.sleep(1)
+GPIO.output(2, GPIO.LOW)
+
+-- PWM for LED dimming
+local pwm = GPIO.PWM(2, 1000)
+pwm:start(50)  -- 50% brightness
 ```
 
 **data/lib/helper.lua:**
@@ -110,48 +113,102 @@ FileSystemManager::listFiles("/");
 
 ### GPIO Functions (Lua)
 
+**Raspberry Pi Style (Recommended):**
+
+````lua
+local GPIO = require("gpio")
+Seluna menggunakan **Raspberry Pi style GPIO API** (implementasi C++ untuk performa optimal):
+
 ```lua
--- Digital I/O
-pinMode(2, OUTPUT)
-digitalWrite(2, HIGH)
-value = digitalRead(4)
+local GPIO = require("gpio")
 
--- Analog I/O
-value = analogRead(34)
+-- Setup and control
+GPIO.setup(2, GPIO.OUT)
+GPIO.output(2, GPIO.HIGH)  -- or GPIO.output(2, true)
+GPIO.toggle(2)
 
--- PWM
-ledcSetup(0, 5000, 8)
-ledcAttachPin(2, 0)
-ledcWrite(0, 128)
+-- Input
+GPIO.setup(4, GPIO.IN)
+value = GPIO.input(4)
+
+-- PWM control
+local pwm = GPIO.PWM(2, 1000)  -- Pin 2, 1kHz
+pwm:start(50)                  -- 50% duty cycle
+pwm:ChangeDutyCycle(75)
+pwm:stop()
 
 -- Timing
-delay(1000)
-time = millis()
-```
+GPIO.sleep(1)  -- 1 second
+````
 
-See [docs/GPIO_BINDINGS.md](docs/GPIO_BINDINGS.md) for complete GPIO documentation.
+Lihat [docs/RPI_GPIO.md](docs/RPI_GPIO.md) dan [docs/CPP_GPIO_BINDINGS.md](docs/CPP_GPIO_BINDINGS.md) untuk dokumentasi lengkap
+
+1. **Install Lua Extension**:
+
+   - Open VS Code Extensions (`Cmd+Shift+X`)
+   - Search "Lua" by sumneko
+   - Click Install
+
+2. **Start typing** in any `.lua` file:
+
+   ```lua
+   pin█  -- Autocomplete shows: pinMode, etc.
+   ```
+
+3. **See parameter hints** as you type:
+   ```lua
+   pinMode(█)
+          ^-- Shows: pin: number, mode: number
+   ```
+
+See [docs/INTELLISENSE.md](docs/INTELLISENSE.md) for complete setup guide.
 
 ## Examples
 
-Check [data/examples/](data/examples/) for sample Lua scripts:
+Contoh penggunaan GPIO dengan Raspberry Pi style API:
 
-- [blink.lua](data/examples/blink.lua) - Basic LED blink
-- [button.lua](data/examples/button.lua) - Button input with debounce
-- [pwm_fade.lua](data/examples/pwm_fade.lua) - PWM LED fade effect
-- [analog_read.lua](data/examples/analog_read.lua) - Read analog sensor
+```lua
+-- LED blink
+local GPIO = require("gpio")
+GPIO.setup(2, GPIO.OUT)
+for i = 1, 5 do
+  GPIO.output(2, true)
+  GPIO.sleep(0.5)
+  GPIO.output(2, false)
+  GPIO.sleep(0.5)
+end
+
+-- PWM LED dimming
+local pwm = GPIO.PWM(2, 1000)
+pwm:start(0)
+for duty = 0, 100, 5 do
+  pwm:ChangeDutyCycle(duty)
+  GPIO.sleep(0.1)
+end
+pwm:stop()
+
+-- Button input
+GPIO.setup(4, GPIO.IN)
+if GPIO.input(4) == GPIO.HIGH then
+  print("Button pressed!")
+end
+```
 
 ## Architecture
 
-- **Core**: Business logic (Lua interpreter)
-- **FileSystem**: File I/O abstraction
-- **Config**: Centralized settings
-- **Modular**: Clear component responsibilities
+└──────────────┬─────────────────────────┘
+│
+┌──────────────▼─────────────────────────┐
+│ ESP32 Hardware (Arduino API) │
+│ - pinMode, digitalWrite │
+│ - ledcSetup, ledcWrite │
+└────────────────────────────────────────┘
 
-## Requirements
+```
 
-- ESP32 development board
-- PlatformIO
-
-## License
-
-MIT
+**Components:**
+- **Core**: Lua interpreter (LuaRunner)
+- **FileSystem**: SPIFFS file operations
+- **Bindings**: C++ GPIO dengan Raspberry Pi style API
+- **Config**: Centralized setting
+```

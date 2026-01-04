@@ -1,5 +1,0 @@
-{
-  "runtime.version": "Lua 5.4",
-  "workspace.library": ["${workspaceFolder}/data"],
-  "workspace.checkThirdParty": false
-}

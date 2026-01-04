@@ -12,15 +12,19 @@ luos/
 │   ├── config.h          # Konfigurasi global
 │   ├── core/             # Core functionality
 │   │   └── LuaRunner.h   # Wrapper Lua interpreter
-│   └── filesystem/       # File system operations
-│       └── FileSystemManager.h
+│   ├── filesystem/       # File system operations
+│   │   └── FileSystemManager.h
+│   └── bindings/         # GPIO bindings
+│       └── RpiGpioBindings.h
 │
 ├── src/                  # Source files
 │   ├── main.cpp          # Entry point
 │   ├── core/
 │   │   └── LuaRunner.cpp
-│   └── filesystem/
-│       └── FileSystemManager.cpp
+│   ├── filesystem/
+│   │   └── FileSystemManager.cpp
+│   └── bindings/
+│       └── RpiGpioBindings.cpp
 │
 ├── data/                 # SPIFFS filesystem
 │   ├── main.lua          # Main Lua script
@@ -42,6 +46,7 @@ Berisi logika bisnis utama aplikasi.
 - Mengelola Lua interpreter
 - Load dan execute script
 - Custom require() loader untuk SPIFFS
+- Register GPIO bindings (Raspberry Pi style)
 - Path search: `/`, `/lib/`, `/modules/`
 
 ### 2. FileSystem (`filesystem/`)
@@ -56,7 +61,19 @@ Abstraksi operasi file sistem.
 - List directory contents
 - Static class untuk akses global
 
-### 3. Config (`config.h`)
+### 3. Bindings (`bindings/`)
+
+GPIO control dengan Raspberry Pi style API (implementasi C++).
+
+**RpiGpioBindings**
+
+- Raspberry Pi style GPIO functions (setup, output, input, toggle)
+- PWM objects dengan Lua userdata
+- Boolean value support
+- Automatic PWM channel management
+- Direct ESP32 hardware access via Arduino API
+
+### 4. Config (`config.h`)
 
 Konfigurasi terpusat untuk seluruh aplikasi.
 
@@ -76,7 +93,8 @@ Konfigurasi terpusat untuk seluruh aplikasi.
 
 ## Alur Eksekusi
 
-```
+```├─> Setup custom require() loader
+   │   └─> Register RpiGpioBindings
 1. main.cpp::setup()
    │
    ├─> FileSystemManager::init()

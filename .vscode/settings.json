@@ -1,7 +1,11 @@
 {
   // Lua Language Server settings
-  "Lua.diagnostics.globals": [],
   "Lua.runtime.version": "Lua 5.4",
-  "Lua.workspace.library": ["${workspaceFolder}/data"],
-  "Lua.workspace.checkThirdParty": false
+  "Lua.workspace.library": ["${workspaceFolder}/data/.luarc.d"],
+  "Lua.workspace.checkThirdParty": false,
+  "Lua.diagnostics.disable": ["undefined-global", "lowercase-global"],
+  "Lua.completion.enable": true,
+  "Lua.hint.enable": true,
+  "Lua.hint.paramName": "All",
+  "Lua.hint.setType": true
 }
