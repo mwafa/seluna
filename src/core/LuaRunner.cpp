@@ -1,6 +1,7 @@
 #include "core/LuaRunner.h"
 #include "filesystem/FileSystemManager.h"
 #include "bindings/RpiGpioBindings.h"
+#include "bindings/I2cBindings.h"
 
 extern "C"
 {
@@ -74,6 +75,9 @@ bool LuaRunner::init()
 
   // Register Raspberry Pi style GPIO bindings
   RpiGpioBindings::registerBindings((lua_State *)L);
+
+  // Register I2C bindings
+  I2cBindings::registerBindings((lua_State *)L);
 
   initialized = true;
   Serial.println("Lua interpreter initialized");
