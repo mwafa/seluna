@@ -7,7 +7,7 @@ Proyek Seluna menggunakan arsitektur modular dengan pemisahan concern yang jelas
 ## Struktur Direktori
 
 ```
-luos/
+seluna/
 ├── include/              # Header files
 │   ├── config.h          # Konfigurasi global
 │   ├── core/             # Core functionality

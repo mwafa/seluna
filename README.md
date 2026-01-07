@@ -5,7 +5,7 @@ A Lua-powered system for ESP32 with clean, modular architecture.
 ## Project Structure
 
 ```
-luos/
+seluna/
 ├── include/
 │   ├── config.h                    # Global configuration
 │   ├── core/
